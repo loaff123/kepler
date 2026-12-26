@@ -1,0 +1,366 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Kepler · Release lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff1ed;color:#173645;font:16px/1.5 Arial,sans-serif}
+main{width:min(1190px,94%);margin:auto;padding:12px 0 36px}header,.row,.group{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.group{justify-content:start}header{border-bottom:1px solid #b9c8bf;padding:5px 0 14px}
+h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-1px}h2{font-size:24px;line-height:1.25;letter-spacing:-.5px}
+small,.tag,output,.numbers{font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.25px}
+button,a,select{font:600 14px Arial,sans-serif;line-height:1.25;text-decoration:none;cursor:pointer;border:1px solid #aab9b4;border-radius:7px;color:inherit;background:#fdfdfb;padding:10px 13px;min-height:42px}
+button:hover,a:hover{border-color:#19665c}button:disabled,select:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #db7e23;outline-offset:3px}
+#next{background:#126052;color:white;border-color:transparent;font-size:16px;padding:14px 20px;width:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(290px,1fr);gap:14px;margin:16px 0}
+article,aside,section{border:1px solid #d0d8d2;border-radius:14px;padding:20px;background:#fff}
+article{background:#102d38;color:#f4f6f3;border:0;align-content:start}
+#scope{width:100%;display:block;aspect-ratio:720/390}#spring{width:100%;height:88px;touch-action:none;cursor:ew-resize;display:block}
+article button{background:#193d48;border-color:#56777c}article button:hover{border-color:white}
+#position,#scrub,select{width:100%}input{accent-color:#168874}#scrub{accent-color:#68e6bc}
+#flag{color:#197363}#stage{color:#9ceccc}#why,#answer{margin:10px 0;font-size:15px}
+#equation,#rival{overflow-wrap:anywhere;font:14px/1.7 monospace}
+#equation{color:#006d60}#rival{color:#a75612}
+#proof{font-size:14px;padding:10px;background:#edf4ed;border-radius:6px;margin-top:12px}
+aside label{font-size:14px;font-weight:600}#manual{margin:13px 0}section>*+*{margin-top:12px}
+#legend{font:13px/1.6 monospace;display:flex;gap:15px;flex-wrap:wrap}#key1{color:#7be9c6}#key2{color:#ffc17e}
+footer{margin-top:12px;color:#405f60}#numbers{max-width:65ch}
+@media(max-width:800px){.grid{grid-template-columns:1fr}article,aside,section{padding:14px}h2{font-size:21px}#scope{aspect-ratio:720/430}header small{display:none}#legend{gap:8px}#spring{height:64px}}
+.group>*{margin:3px 6px 3px 0}#legend>*{margin-right:8px}select{font-family:monospace}#count{margin-left:4px}#legend,.group{gap:2px}</style>
+<body><main><header><div class="group"><h1>Kepler</h1><small id="strap"></small></div><div class="group"><button id="reset"></button><button id="lang">简中</button></div></header>
+<div class="grid"><article><div class="row"><small id="stage"></small><output id="count"></output></div>
+<canvas id="spring" width="1100" height="140" aria-label="Spring"></canvas>
+<div id="legend"><span id="key1"></span><span id="key2"></span><span id="key3"></span></div>
+<canvas id="scope" width="1080" height="585" role="img" aria-label="Position and residual"></canvas>
+<div class="row"><button id="play"></button><output id="time"></output><small id="peak"></small></div>
+<input type="range" id="scrub" min="0" max="80" value="0" aria-label="Time"></article>
+<aside>
+<small id="flag"></small><h2 id="headline"></h2>
+<p id="why" aria-live="polite"></p><button id="next"></button>
+<div id="manual"><div class="row"><label id="control" for="position"></label><output id="initial"></output></div>
+<input type="range" id="position" min="0" max="13" value="13" step="1">
+<div class="row"><button id="use"></button><button id="auto"></button></div></div>
+<label id="fit" for="candidate"></label><select id="candidate"></select>
+<p id="equation"></p><p id="rival"></p><p id="answer"></p><p id="proof"></p></aside></div>
+<section><div class="row"><h2 id="cases"></h2><a id="save" download="kepler-case.json"></a></div>
+<div class="group"><button id="coverage"></button><button id="grid"></button><button id="decline"></button></div>
+<div id="compare" class="numbers" aria-live="polite"></div><p id="numbers"></p></section>
+<footer><small id="note"></small></footer></main>
+<script type="application/json" id="bundle">{"cases":{"grid":{"cfg":{"seed":530008,"policySeed":810008,"family":"drag","noise":0.005},"runs":{"coverage":{"policy":"coverage","steps":[{"id":0,"act":[-1.6,-1.2],"gap":1,"preRMSE":0.02489129834914806},{"id":13,"act":[1.6,1.2],"gap":1,"preRMSE":0.01937728929230482},{"id":2,"act":[-1.6,1.2],"gap":1,"preRMSE":0.019513054836672424},{"id":11,"act":[1.6,-1.2],"gap":1,"preRMSE":0.0192244168384071},{"id":4,"act":[-0.8,0],"gap":0.5590169943749475,"preRMSE":0.01856228030437599}],"records":[{"b":0,"c":[1.3,0.15000000000000002,0,0.2,0],"rms":0.005610025444951997,"mass":0.3879475240551772,"abstain":"ambiguous","linear":[1.3,0.15000000000000002,0,0,0],"error":0.017678598884700636,"linearError":0.24270759317914647,"recovered":true,"coefficientError":0.027537516767722033},{"b":1,"c":[1.3,0.2,0,0.2,0],"rms":0.014661570308799294,"mass":1,"abstain":null,"linear":[1.3,0.4,0,0,0],"error":0.0318315852675645,"linearError":0.04867216978335336,"recovered":true,"coefficientError":0.06379745562022644},{"b":2,"c":[1.3,0.2,0,0.2,0],"rms":0.0163849791796979,"mass":1,"abstain":null,"linear":[1.3,0.4,0,0,0],"error":0.0318315852675645,"linearError":0.04867216978335336,"recovered":true,"coefficientError":0.06379745562022644},{"b":3,"c":[1.3,0.2,0,0.2,0],"rms":0.017220350876335142,"mass":0.9999999999999999,"abstain":null,"linear":[1.3,0.4,0,0,0],"error":0.0318315852675645,"linearError":0.04867216978335336,"recovered":true,"coefficientError":0.06379745562022644},{"b":4,"c":[1.3,0.2,0,0.2,0],"rms":0.017639388538116713,"mass":1,"abstain":null,"linear":[1.3,0.4,0,0,0],"error":0.0318315852675645,"linearError":0.04867216978335336,"recovered":true,"coefficientError":0.06379745562022644},{"b":5,"c":[1.3,0.2,0,0.2,0],"rms":0.01779652770482415,"mass":1,"abstain":null,"linear":[1.3,0.4,0,0,0],"error":0.0318315852675645,"linearError":0.04867216978335336,"recovered":true,"coefficientError":0.06379745562022644}],"identifiable":false},"grid":{"policy":"grid","steps":[{"id":13,"act":[1.6,1.2],"gap":1,"preRMSE":0.024771893222760768},{"id":6,"act":[0,-1.2],"gap":1,"preRMSE":0.01886608366630193},{"id":0,"act":[-1.6,-1.2],"gap":0.5,"preRMSE":0.02489129834914806},{"id":9,"act":[0.8,0],"gap":0.5590169943749475,"preRMSE":0.01832584901173512},{"id":4,"act":[-0.8,0],"gap":0.5,"preRMSE":0.007371437484025257}],"records":[{"b":0,"c":[1.3,0.15000000000000002,0,0.2,0],"rms":0.005610025444951997,"mass":0.3879475240551772,"abstain":"ambiguous","linear":[1.3,0.15000000000000002,0,0,0],"error":0.017678598884700636,"linearError":0.24270759317914647,"recovered":true,"coefficientError":0.027537516767722033},{"b":1,"c":[1.3,0.2,0,0.2,0],"rms":0.014555129770854708,"mass":1,"abstain":null,"linear":[1.3,0.4,0,0,0],"error":0.0318315852675645,"linearError":0.04867216978335336,"recovered":true,"coefficientError":0.06379745562022644},{"b":2,"c":[1.3,0.15000000000000002,0,0.2,0],"rms":0.015484638123179323,"mass":1,"abstain":null,"linear":[1.3,0.4,0,0,0],"error":0.017678598884700636,"linearError":0.04867216978335336,"recovered":true,"coefficientError":0.027537516767722033},{"b":3,"c":[1.3,0.2,0,0.2,0],"rms":0.01703915887787089,"mass":0.9999999999999999,"abstain":null,"linear":[1.3,0.4,0,0,0],"error":0.0318315852675645,"linearError":0.04867216978335336,"recovered":true,"coefficientError":0.06379745562022644},{"b":4,"c":[1.3,0.15000000000000002,0,0.2,0],"rms":0.016689801958913165,"mass":1,"abstain":null,"linear":[1.3,0.4,0,0,0],"error":0.017678598884700636,"linearError":0.04867216978335336,"recovered":true,"coefficientError":0.027537516767722033},{"b":5,"c":[1.3,0.15000000000000002,0,0.2,0],"rms":0.015530000738997627,"mass":1.0000000000000002,"abstain":null,"linear":[1.3,0.4,0,0,0],"error":0.017678598884700636,"linearError":0.04867216978335336,"recovered":true,"coefficientError":0.027537516767722033}],"identifiable":false}}},"decline":{"cfg":{"seed":530013,"policySeed":810013,"family":"outside","noise":0},"runs":{"coverage":{"policy":"coverage","steps":[{"id":0,"act":[-1.6,-1.2],"gap":1,"preRMSE":1.4715990343244414},{"id":2,"act":[-1.6,1.2],"gap":1,"preRMSE":0.10785327167869856},{"id":13,"act":[1.6,1.2],"gap":1,"preRMSE":0.12256920112270599},{"id":11,"act":[1.6,-1.2],"gap":1,"preRMSE":0.0978341592193933},{"id":1,"act":[-1.6,0],"gap":0.5,"preRMSE":0.0958109897180746}],"records":[{"b":0,"c":[1,0.15000000000000002,0,0.35,0],"rms":0.001165704561705441,"mass":0.45083411273503593,"abstain":"ambiguous","linear":[1,0.2,0,0,0],"error":0.5620105526644255,"linearError":0.5283809734357352,"recovered":false,"coefficientError":0.3527699056596326},{"b":1,"c":[1.4000000000000001,0.25,0.8,0,0],"rms":0.06078830404275871,"mass":0.9999999999999997,"abstain":null,"linear":[1.8,0.4,0,0,0],"error":0.3751219159444372,"linearError":0.38646181463487056,"recovered":false,"coefficientError":0.8879708841104144},{"b":2,"c":[1.2000000000000002,0.2,0.8,0,0],"rms":0.0760117232828094,"mass":1.0000000000000002,"abstain":"residual","linear":[1.8,0.25,0,0,0],"error":0.2885176035097349,"linearError":0.339371955930988,"recovered":false,"coefficientError":0.820194762653035},{"b":3,"c":[1.3,0.2,0.8,0,0],"rms":0.07904706270058015,"mass":1,"abstain":"residual","linear":[1.8,0.30000000000000004,0,0,0],"error":0.35599586069536515,"linearError":0.35281026333603693,"recovered":false,"coefficientError":0.8478424800162255},{"b":4,"c":[1.2000000000000002,0.2,0.8,0,0],"rms":0.08310020340515782,"mass":1.0000000000000002,"abstain":"residual","linear":[1.8,0.25,0,0,0],"error":0.2885176035097349,"linearError":0.339371955930988,"recovered":false,"coefficientError":0.820194762653035},{"b":5,"c":[1.2000000000000002,0.2,0.8,0,0],"rms":0.08535022435105255,"mass":1,"abstain":"residual","linear":[1.8,0.25,0,0,0],"error":0.2885176035097349,"linearError":0.339371955930988,"recovered":false,"coefficientError":0.820194762653035}],"identifiable":false},"grid":{"policy":"grid","steps":[{"id":13,"act":[1.6,1.2],"gap":1,"preRMSE":1.4715990343244414},{"id":6,"act":[0,-1.2],"gap":1,"preRMSE":0.24316201295743856},{"id":0,"act":[-1.6,-1.2],"gap":0.5,"preRMSE":0.14360976333678055},{"id":9,"act":[0.8,0],"gap":0.5590169943749475,"preRMSE":0.21351224835773305},{"id":4,"act":[-0.8,0],"gap":0.5,"preRMSE":0.14737614369223548}],"records":[{"b":0,"c":[1,0.15000000000000002,0,0.35,0],"rms":0.001165704561705441,"mass":0.45083411273503593,"abstain":"ambiguous","linear":[1,0.2,0,0,0],"error":0.5620105526644255,"linearError":0.5283809734357352,"recovered":false,"coefficientError":0.3527699056596326},{"b":1,"c":[1.4000000000000001,0.25,0.8,0,0],"rms":0.06078830404275871,"mass":0.9999999999999997,"abstain":null,"linear":[1.8,0.4,0,0,0],"error":0.3751219159444372,"linearError":0.38646181463487056,"recovered":false,"coefficientError":0.8879708841104144},{"b":2,"c":[1.1,0.15000000000000002,0.8,0,0],"rms":0.13042530788637682,"mass":1,"abstain":"residual","linear":[1.8,0.4,0,0,0],"error":0.27218064880598297,"linearError":0.38646181463487056,"recovered":false,"coefficientError":0.8050242409863828},{"b":3,"c":[1.3,0.2,0.8,0,0],"rms":0.12708546726712802,"mass":0.9999999999999992,"abstain":"residual","linear":[1.8,0.4,0,0,0],"error":0.35599586069536515,"linearError":0.38646181463487056,"recovered":false,"coefficientError":0.8478424800162255},{"b":4,"c":[1.1,0.15000000000000002,0.8,0,0],"rms":0.13665707055766207,"mass":0.9999999999999997,"abstain":"residual","linear":[1.8,0.4,0,0,0],"error":0.27218064880598297,"linearError":0.38646181463487056,"recovered":false,"coefficientError":0.8050242409863828},{"b":5,"c":[1.1,0.15000000000000002,0.8,0,0],"rms":0.13850120480619388,"mass":1,"abstain":"residual","linear":[1.8,0.4,0,0,0],"error":0.27218064880598297,"linearError":0.38646181463487056,"recovered":false,"coefficientError":0.8050242409863828}],"identifiable":false}}},"coverage":{"cfg":{"seed":530023,"policySeed":810023,"family":"drag","noise":0.005},"runs":{"coverage":{"policy":"coverage","steps":[{"id":0,"act":[-1.6,-1.2],"gap":1,"preRMSE":0.06835240923736487},{"id":9,"act":[0.8,0],"gap":0.9013878188659973,"preRMSE":0.031089032497866348},{"id":2,"act":[-1.6,1.2],"gap":0.9013878188659973,"preRMSE":0.0514236524893027},{"id":4,"act":[-0.8,0],"gap":0.5,"preRMSE":0.03187632745964833},{"id":11,"act":[1.6,-1.2],"gap":0.5590169943749475,"preRMSE":0.022618720282848292}],"records":[{"b":0,"c":[1,0.2,0,0.2,0],"rms":0.005489796610611638,"mass":0.4265344785599511,"abstain":"ambiguous","linear":[1,0.2,0,0,0],"error":0.0736065290526174,"linearError":0.2902578589365866,"recovered":true,"coefficientError":0.10622901327120449},{"b":1,"c":[1,0.30000000000000004,0,0.2,0],"rms":0.01979651269124862,"mass":0.9999999999999999,"abstain":null,"linear":[1,0.4,0,0,0],"error":0.03412998243029616,"linearError":0.06280739537176638,"recovered":true,"coefficientError":0.15317881031319763},{"b":2,"c":[1,0.25,0,0.2,0],"rms":0.02114918029430564,"mass":1.0000000000000002,"abstain":null,"linear":[1,0.4,0,0,0],"error":0.03295829283113515,"linearError":0.06280739537176638,"recovered":true,"coefficientError":0.12195972939774077},{"b":3,"c":[1,0.30000000000000004,0,0.2,0],"rms":0.021910191402466205,"mass":1,"abstain":null,"linear":[1,0.4,0,0,0],"error":0.03412998243029616,"linearError":0.06280739537176638,"recovered":true,"coefficientError":0.15317881031319763},{"b":4,"c":[1,0.15000000000000002,0,0.35,0],"rms":0.021211951893542354,"mass":0.9999999999999999,"abstain":null,"linear":[1,0.4,0,0,0],"error":0.02585529109283418,"linearError":0.06280739537176638,"recovered":true,"coefficientError":0.06685352141351487},{"b":5,"c":[1,0.15000000000000002,0,0.35,0],"rms":0.02145282041637536,"mass":1,"abstain":null,"linear":[1,0.4,0,0,0],"error":0.02585529109283418,"linearError":0.06280739537176638,"recovered":true,"coefficientError":0.06685352141351487}],"identifiable":false},"grid":{"policy":"grid","steps":[{"id":13,"act":[1.6,1.2],"gap":1,"preRMSE":0.06838690854310682},{"id":6,"act":[0,-1.2],"gap":1,"preRMSE":0.02465308474823543},{"id":0,"act":[-1.6,-1.2],"gap":0.5,"preRMSE":0.026208363557857106},{"id":9,"act":[0.8,0],"gap":0.5590169943749475,"preRMSE":0.031089032497866348},{"id":4,"act":[-0.8,0],"gap":0.5,"preRMSE":0.03187632745964833}],"records":[{"b":0,"c":[1,0.2,0,0.2,0],"rms":0.005489796610611638,"mass":0.4265344785599511,"abstain":"ambiguous","linear":[1,0.2,0,0,0],"error":0.0736065290526174,"linearError":0.2902578589365866,"recovered":true,"coefficientError":0.10622901327120449},{"b":1,"c":[1,0.30000000000000004,0,0.2,0],"rms":0.019168040021519027,"mass":0.9999999999999999,"abstain":null,"linear":[1,0.4,0,0,0],"error":0.03412998243029616,"linearError":0.06280739537176638,"recovered":true,"coefficientError":0.15317881031319763},{"b":2,"c":[1,0.30000000000000004,0,0.2,0],"rms":0.021155000229550056,"mass":1,"abstain":null,"linear":[1,0.4,0,0,0],"error":0.03412998243029616,"linearError":0.06280739537176638,"recovered":true,"coefficientError":0.15317881031319763},{"b":3,"c":[1,0.30000000000000004,0,0.2,0],"rms":0.02252487749421515,"mass":1,"abstain":null,"linear":[1,0.4,0,0,0],"error":0.03412998243029616,"linearError":0.06280739537176638,"recovered":true,"coefficientError":0.15317881031319763},{"b":4,"c":[1,0.30000000000000004,0,0.2,0],"rms":0.024478596226789603,"mass":1,"abstain":null,"linear":[1,0.4,0,0,0],"error":0.03412998243029616,"linearError":0.06280739537176638,"recovered":true,"coefficientError":0.15317881031319763},{"b":5,"c":[1,0.25,0,0.2,0],"rms":0.023463945851212576,"mass":1.0000000000000002,"abstain":null,"linear":[1,0.4,0,0,0],"error":0.03295829283113515,"linearError":0.06280739537176638,"recovered":true,"coefficientError":0.12195972939774077}],"identifiable":false}}}},"summary":{"grid":0.06461721197880642,"random":0.053001075243614706,"repeat":0.08827810004151589,"disagreement":0.08097610913193316,"coverage":0.06805217256835049,"ablation":0.0719192576455011},"default":{"seed":530004,"policySeed":810004,"family":"cubic","noise":0}}</script>
+<script id="engine" type="text/plain">// Coefficients of x, v, x^3, v|v|, sin(x), x^5, all with negative sign.
+const dt=.05,N=81;
+function trajectory(c,[x,v],sub=2){
+ const [k,d,h,b,p,q=0]=c;
+ const a=(x,v)=>-(k*x+d*v+h*x*x*x+b*v*Math.abs(v)+p*Math.sin(x)+q*x*x*x*x*x);
+ const y=[x],s=dt/sub;
+ for(let i=1;i<N;i++){
+  for(let j=0;j<sub;j++){
+   const a1=a(x,v),v2=v+s*a1/2,a2=a(x+s*v/2,v2),v3=v+s*a2/2,a3=a(x+s*v2/2,v3),v4=v+s*a3,a4=a(x+s*v3,v4);
+   x+=s*(v+2*v2+2*v3+v4)/6;v+=s*(a1+2*a2+2*a3+a4)/6;
+  }
+  if(!(Math.abs(x)<20))throw Error('unstable trajectory');
+  y.push(x);
+ }
+ return y;
+}
+function random(seed){
+ let x=seed>>>0;
+ // Counter sequence with nonlinear avalanche mixing before each draw.
+ return ()=>{
+  x=(x+0x9e3779b9)>>>0;
+  let z=Math.imul(x^(x>>>16),0x7feb352d);
+  z=Math.imul(z^(z>>>15),0x846ca68b);
+  return (((z^(z>>>16))>>>0)+.5)/4294967296;
+ }
+}
+const warm=Object.freeze([.12,0]);
+const controls=Object.freeze([-1.6,-.8,0,.8,1.6].flatMap(x=>[-1.2,0,1.2].filter(v=>x||v).map(v=>Object.freeze([x,v]))));
+function mse(a,b){if(a.length!==b.length)throw Error('length');let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-b[i])**2;return s/a.length}
+
+
+const families=['linear','cubic','drag','pendulum','outside'];
+const levels=[0,.005,.04];
+function instance(seed,family,sigma){
+ const r=random(Math.imul(seed,2654435761)),k=.84+.9*r(),d=.11+.28*r(),h=.2+.54*r();
+ const c=[k,d,0,0,0,0];switch(family){
+  case 'cubic':c[2]=h;break;
+  case 'drag':c[3]=h;break;
+  case 'pendulum':c[4]=k;c[0]=0;break;
+  case 'outside':c[5]=h;break;
+  case 'linear':break;
+  default:throw Error('unknown family');
+ }
+ return {seed,c,family,sigma};
+}
+// The evaluator owns this closure. The learner receives only immutable (action,y).
+function sensor({seed,sigma,c}){
+ const counts=new Map();
+ return id=>{
+  const action=id===-1?warm:controls[id];if(!Number.isInteger(id)||!action)throw Error('unknown release');
+  const rep=counts.get(id)||0;counts.set(id,rep+1);
+  const r=random(Math.imul(seed,0x9e3779b1)^Math.imul(id+2,0x85ebca6b)^Math.imul(rep+1,0xc2b2ae35));
+  const y=trajectory(c,action,4).map(x=>x+sigma*Math.sqrt(-2*Math.log(r()))*Math.cos(2*Math.PI*r()));
+  return Object.freeze({action,y:Object.freeze(y)});
+ };
+}
+
+
+const library=[];
+for(let i=0;i<11;i++)for(let j=0;j<7;j++){
+ const k=.8+i*.1,d=.1+j*.05;
+ library.push([k,d,0,0,0],[0,d,0,0,k]);
+ for(const h of [.2,.35,.5,.65,.8])library.push([k,d,h,0,0],[k,d,0,h,0]);
+}
+const cache=new Map();
+function curves(a){
+ const key=String(a);if(!cache.has(key))cache.set(key,library.map(c=>trajectory(c,a)));
+ return cache.get(key);
+}
+function ingest(loss,{action,y,...rest}){
+ if(Object.keys(rest).length||y.length!==N||!y.every(Number.isFinite))throw Error('invalid observation');
+ const pred=curves(action);
+ return library.map((_,i)=>(loss?.[i]||0)+mse(pred[i],y));
+}
+function fit(loss,n,linear=false){
+ let best=Infinity,id=-1;
+ for(let i=0;i<loss.length;i++){
+  if(linear&&i%12)continue;
+  if(loss[i]<best){best=loss[i];id=i}
+ }
+ if(id<0)throw Error('no fit');
+ // Bounded residual floor acknowledges grid approximation. This is a heuristic ensemble.
+ const scale=Math.max(.00018,best/n)*.2;
+ const ranks=loss.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0]);
+ const members=ranks.slice(0,32).map(([x,i])=>({i,w:Math.exp((best-x)/scale)}));
+ const total=members.reduce((s,m)=>s+m.w,0);let mass=0;
+ for(const m of members){m.w/=total;if(support(library[m.i])===support(library[id]))mass+=m.w}
+ const rms=Math.sqrt(best/n);
+ return {id,c:library[id],members,mass,rms,abstain:rms>.065?'residual':mass<.72?'ambiguous':null};
+}
+const support=c=>c.map((x,i)=>x?i:'').join(',');
+const policies=['grid','random','repeat','disagreement','coverage','ablation'];
+const design=[13,6,0,9,4];
+function distance(a,b){return Math.hypot((a[0]-b[0])/3.2,(a[1]-b[1])/2.4)}
+function acquire(policy,fit,old,rand){
+ if(policy==='grid')return design[old.length];
+ if(policy==='repeat')return design[0];
+ if(policy==='random')return Math.floor(controls.length*rand());
+ if(!policies.includes(policy))throw Error('unknown policy');
+ let best=-1,choice=-1;
+ for(let j=0;j<controls.length;j++){
+  const a=controls[j],ys=curves(a),mu=new Float64Array(N);
+  const ensemble=policy==='disagreement'?fit.members.map(m=>({i:m.i,w:1/fit.members.length})):fit.members;
+  let variance=0;
+  for(const {i,w} of ensemble)for(let t=0;t<N;t++)mu[t]+=ys[i][t]*w;
+  for(const {i,w} of ensemble)variance+=w*mse(mu,ys[i]);
+  const gap=Math.min(1,...old.map(id=>distance(a,controls[id])));
+  let score=Math.sqrt(variance);
+  if(policy!=='disagreement')score=Math.log1p(score/Math.max(.01,fit.rms));
+  if(policy==='coverage')score+=.35*gap;
+  if(score>best){best=score;choice=j}
+ }
+ return choice;
+}
+
+let read,loss,old,seed,chosen,locked;
+function models(a){
+ const rank=loss.map((x,i)=>({x,i})).sort((l,r)=>l.x-r.x);
+ const byType=[];
+ for(const {i} of rank)if(!byType.some(c=>support(c)===support(library[i])))byType.push(library[i]);
+ const pick=byType[chosen]||byType[0];
+ const alt=byType[byType.indexOf(pick)===0?1:0];
+ return {c:pick,alt,options:byType,pred:trajectory(pick,a),other:trajectory(alt,a)};
+}
+function plan(id,choice=0){
+ chosen=choice;
+ const fit0=fit(loss,1+old.length);
+ if(id==null)id=acquire('coverage',fit0,old,()=>0);
+ const a=controls[id];
+ locked={id,a,...models(a)};
+ return {type:'locked',...locked,count:old.length,r:fit0.abstain,seed};
+}
+function reveal(){
+ if(!locked||old.length>=5)throw Error('no forecast');
+ const m=locked;locked=null;
+ const sample=read(m.id);old.push(m.id);
+ loss=ingest(loss,sample);
+ const final=fit(loss,1+old.length);
+ return {type:'observed',...m,count:old.length,y:sample.y,r:final.abstain,seed,estimate:final.c};
+}
+function init(cfg){
+ old=[];chosen=0;locked=null;seed=cfg.seed;
+ read=sensor(instance(seed,cfg.family,cfg.noise));
+ const obs=read(-1);loss=ingest(null,obs);
+ return {type:'warm',a:warm,...models(warm),count:0,y:obs.y,r:fit(loss,1).abstain,seed};
+}
+onmessage=({data:d})=>{
+ try{
+  let res;
+  if(d.type==='new')res=init(d.cfg);
+  if(d.type==='plan')res=plan(d.id,d.choice);
+  if(d.type==='reveal')res=reveal();
+  if(d.type==='case'){
+   init(d.cfg);
+   for(let i=0;i<5;i++){plan(null);res=reveal()}
+  }
+  postMessage(res);
+ }catch(e){postMessage({error:String(e)})}
+};
+</script>
+<script>// Coefficients of x, v, x^3, v|v|, sin(x), x^5, all with negative sign.
+const dt=.05,N=81;
+function trajectory(c,[x,v],sub=2){
+ const [k,d,h,b,p,q=0]=c;
+ const a=(x,v)=>-(k*x+d*v+h*x*x*x+b*v*Math.abs(v)+p*Math.sin(x)+q*x*x*x*x*x);
+ const y=[x],s=dt/sub;
+ for(let i=1;i<N;i++){
+  for(let j=0;j<sub;j++){
+   const a1=a(x,v),v2=v+s*a1/2,a2=a(x+s*v/2,v2),v3=v+s*a2/2,a3=a(x+s*v2/2,v3),v4=v+s*a3,a4=a(x+s*v3,v4);
+   x+=s*(v+2*v2+2*v3+v4)/6;v+=s*(a1+2*a2+2*a3+a4)/6;
+  }
+  if(!(Math.abs(x)<20))throw Error('unstable trajectory');
+  y.push(x);
+ }
+ return y;
+}
+function random(seed){
+ let x=seed>>>0;
+ // Counter sequence with nonlinear avalanche mixing before each draw.
+ return ()=>{
+  x=(x+0x9e3779b9)>>>0;
+  let z=Math.imul(x^(x>>>16),0x7feb352d);
+  z=Math.imul(z^(z>>>15),0x846ca68b);
+  return (((z^(z>>>16))>>>0)+.5)/4294967296;
+ }
+}
+const warm=Object.freeze([.12,0]);
+const controls=Object.freeze([-1.6,-.8,0,.8,1.6].flatMap(x=>[-1.2,0,1.2].filter(v=>x||v).map(v=>Object.freeze([x,v]))));
+function mse(a,b){if(a.length!==b.length)throw Error('length');let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-b[i])**2;return s/a.length}
+
+const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s,db=JSON.parse($('bundle').textContent);
+let zh=false,state=null,busy=false,worker,play=false,frame=0,which=null,download;
+const tr=(a,b)=>zh?b:a;
+const workerUrl=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
+function send(type,opts={}){
+ play=false;busy=true;$('next').disabled=true;$('candidate').disabled=true;
+ worker.postMessage({type,...opts});
+}
+function reset(tag=null){
+ if(worker)worker.terminate();which=tag;state=null;frame=0;
+ worker=new Worker(workerUrl);
+ worker.onerror=e=>{text('why',e.message);busy=false};
+ worker.onmessage=({data})=>{
+  if(data.error){text('why',data.error);return}
+  state=data;busy=false;frame=0;
+  if(data.id!==undefined)$('position').value=data.id;
+  play=data.type!=='warm';render();
+ };
+ $('position').value=13;
+ send(which?'case':'new',{cfg:which?db.cases[which].cfg:db.default});
+}
+const equation=c=>'x″ = '+c.map((x,i)=>x?'-'+x.toFixed(2)+['x','v','x³','v|v|','sin(x)'][i]:'').filter(Boolean).join(' ');
+function manual(){
+ const [x,v]=controls[+$('position').value];text('initial','x '+x.toFixed(1)+'   v '+v.toFixed(1));
+}
+function render(){
+ if(!state)return;
+ document.documentElement.lang=zh?'zh-CN':'en';
+ const s=state,warmup=s.type==='warm',lock=s.type==='locked',done=s.count===5;
+ const labels={strap:['EXPERIMENT DESIGN   /   02','实验设计   /   02'],reset:['Reset','重置'],lang:['简中','English'],key1:['━ Prediction','━ 预测'],key2:['┄ Alternative','┄ 另一模型'],key3:[lock?'○ Sealed':'• Observation',lock?'○ 未揭示':'• 观测'],flag:['LIVE SIMULATION  /  '+s.seed,'实时模拟  /  '+s.seed],control:['Release preset','释放初值'],use:['Lock preset','锁定初值'],auto:['Auto design','自动选取'],cases:['Five-release replays','五次释放回放'],coverage:['Coverage wins','覆盖胜出'],grid:['Grid wins','网格胜出'],decline:['Insufficient evidence','证据不足'],save:['Save run','保存实验']};
+ labels.fit=lock?['Choose a forecast','选择预测方程']:['Models used','使用的模型'];
+ for(const id in labels)text(id,tr(...labels[id]));
+ text('stage',warmup?tr('SHARED WARMUP','共同预实验'):lock?tr('PREDICTION LOCKED','预测已锁定'):tr('OBSERVATION REVEALED','已揭示观测'));
+ text('count',s.count+' / 5   ·   x₀ '+s.a[0]+'   v₀ '+s.a[1]);
+ text('headline',warmup?tr('Which spring is it?','哪条方程描述了弹簧？'):lock?tr('A forecast before the data','先看预测，再看数据'):tr('How far off was it?','预测偏了多少？'));
+ text('why',warmup?tr('Both fits follow this small release. Drag the mass or let the algorithm choose a more revealing test.','两个模型都能拟合这次小幅释放。拖动质量块或让算法选择下一次实验。'):lock?tr('The teal curve is locked. Reveal the sample to compare the residual below.','青绿色预测已锁定。揭示样本后在下方查看残差。'):tr('Locked forecast RMSE  ','锁定预测的均方根误差  ')+Math.sqrt(mse(s.pred,s.y)).toFixed(4));
+ text('next',done?tr('New experiment','重新实验'):lock?tr('Reveal observation','揭示观测'):tr('Design next release','设计下一次释放 →'));
+ for(const id of ['use','auto','position'])$(id).disabled=done;
+ $('next').disabled=busy;$('candidate').disabled=!lock||busy;
+ $('candidate').textContent='';s.options.forEach((c,i)=>$('candidate').add(new Option(equation(c),i)));
+ $('candidate').value=s.options.findIndex(c=>equation(c)===equation(s.c));
+ text('equation',equation(s.c));text('rival',equation(s.alt));
+ text('answer',s.r==='residual'?tr('Declined · poor fit to observed data.','拒答 · 对已有观测的拟合误差过大。'):s.r?tr('Declined · competing terms still plausible.','拒答 · 多组方程项仍能解释观测。'):tr('Provisional fit · one support dominates.','暂定拟合 · 一组方程项占优。'));
+ text('proof',tr('Position only · 81 samples · dimensionless units. The shaded interval has the largest 0.5-unit mean squared gap.','仅观测位置 · 81 点 · 无量纲。阴影为平均平方分歧最大的 0.5 时间段。'));
+ text('numbers',tr('Independent simulation · 300 systems, mean test error after 5 releases. Lower is better. Coverage ','独立模拟 · 300 个系统，5 次释放后的平均测试误差，越低越好。覆盖 ')+db.summary.coverage.toFixed(4)+tr(' · grid ',' · 网格 ')+db.summary.grid.toFixed(4)+tr(' · random ',' · 随机 ')+db.summary.random.toFixed(4)+tr(' · pure disagreement ',' · 纯分歧 ')+db.summary.disagreement.toFixed(4));
+ text('note',tr('Kepler v2 · Synthetic displacement, 924 candidate equations. Replays rerun coverage locally. Comparisons use frozen offline scores.','Kepler v2 · 模拟位移，924 条候选方程。回放在本机重算覆盖策略，对比取自离线冻结结果。'));
+ const cfg=which?db.cases[which].cfg:db.default;
+ let summary='σ '+cfg.noise+' · '+tr('Seed ','种子 ')+s.seed;
+ if(which&&done){
+  const r=db.cases[which].runs;
+  summary+=tr(' · coverage ',' · 覆盖 ')+r.coverage.records[5].error.toFixed(4)+tr(' · grid ',' · 网格 ')+r.grid.records[5].error.toFixed(4);
+ }
+ text('compare',summary);
+ $('scope').setAttribute('aria-label',tr('Position, model disagreement and residual over time','位置、模型分歧及残差随时间的变化'));
+ $('spring').setAttribute('aria-label',tr('Drag mass or use release preset','拖动质量块或使用释放初值滑块'));
+ $('scrub').setAttribute('aria-label',tr('Time','时间'));
+ if(download)URL.revokeObjectURL(download);
+ const output={version:2,seed:s.seed,state:s};
+ if(which&&done)output.comparison=db.cases[which];
+ $('save').href=download=URL.createObjectURL(new Blob([JSON.stringify(output)],{type:'application/json'}));
+ manual();draw();
+}
+function draw(){
+ if(!state)return;
+ const {pred,other,y}=state,t=Math.round(frame),series=y||pred;
+ const ctx=$('scope').getContext('2d');ctx.setTransform(1.5,0,0,1.5,0,0);ctx.clearRect(0,0,720,390);
+ const X=i=>48+i*8.15;
+ const lim=Math.max(.15,...pred.map(Math.abs),...other.map(Math.abs),...series.map(Math.abs));
+ const Y=v=>137-v/lim*107;
+ const res=series.map((v,i)=>v-pred[i]),maxr=Math.max(.005,...res.map(Math.abs)),R=v=>316-31*v/maxr;
+ let at=0,best=-1;
+ for(let i=0;i<=70;i++){
+  let q=mse(pred.slice(i,i+11),other.slice(i,i+11));if(q>best){best=q;at=i}
+ }
+ ctx.fillStyle='#254451';ctx.fillRect(X(at),20,81.5,233);
+ function line(x,y,a,b,col){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
+ ctx.fillStyle='#cfdee0';ctx.font='17px monospace';
+ for(let j=0;j<5;j++){const x=X(j*20);line(x,20,x,350,'#37545f');ctx.fillText(String(j),x-5,377)}
+ for(const v of [0,lim,-lim]){line(46,Y(v),700,Y(v),'#547180');ctx.fillText(v.toFixed(1),0,Y(v)+4)}
+ line(46,R(0),700,R(0),'#547180');
+ ctx.fillText(y?tr('Residual ±','残差 ±')+maxr.toFixed(3):tr('Residual sealed','残差未揭示'),48,278);
+ function curve(arr,transform,col,dashed){
+  ctx.strokeStyle=col;ctx.lineWidth=3;ctx.setLineDash(dashed?[8,6]:[]);ctx.beginPath();
+  arr.forEach((v,i)=>ctx.lineTo(X(i),transform(v)));ctx.stroke();ctx.setLineDash([]);
+ }
+ curve(pred,Y,'#7be9c6');curve(other,Y,'#ffc17e',true);
+ if(y){
+  ctx.fillStyle='#ffffff';y.forEach((v,i)=>ctx.fillRect(X(i)-2,Y(v)-2,4,4));curve(res,R,'#bdd2ff');
+ }
+ line(X(t),20,X(t),350,'#fff');
+ const c=$('spring').getContext('2d');c.clearRect(0,0,1100,140);
+ const x=550+series[t]*205;
+ c.strokeStyle='#a2bac0';c.lineWidth=4;c.beginPath();c.moveTo(24,20);c.lineTo(24,120);c.moveTo(24,70);
+ for(let i=0;i<=38;i++)c.lineTo(24+(x-54)*i/38,i===0||i===38?70:i%2?47:93);
+ c.stroke();c.fillStyle='#7be9c6';c.fillRect(x-30,40,60,60);c.fillStyle='#153444';c.fillRect(x-7,63,14,14);
+ text('peak',tr('Peak gap ','分歧峰段 ')+(at*dt).toFixed(2)+'–'+((at+10)*dt).toFixed(2));
+ text('play',play?tr('Pause','暂停'):tr('Play','播放'));text('time','t '+(t*dt).toFixed(2)+' / 4');$('scrub').value=t;
+}
+function plan(id,choice=0){if(!busy&&state&&state.count<5)send('plan',{id,choice})}
+$('next').onclick=()=>state.count===5?reset():state.type==='locked'?send('reveal'):plan(null);
+$('candidate').onchange=()=>plan(state.id,+$('candidate').value);
+$('position').oninput=manual;$('use').onclick=()=>plan(+$('position').value);$('auto').onclick=()=>plan(null);
+$('reset').onclick=()=>reset();$('lang').onclick=()=>{zh=!zh;render()};
+for(const key of ['coverage','grid','decline'])$(key).onclick=()=>reset(key);
+$('scrub').oninput=()=>{play=false;frame=+$('scrub').value;draw()};
+$('play').onclick=()=>{if(frame>=80)frame=0;play=!play;draw()};
+$('spring').onpointerdown=e=>{if(!state||state.count===5)return;play=false;$('spring').setPointerCapture(e.pointerId)};
+$('spring').onpointermove=e=>{
+ if(!$('spring').hasPointerCapture(e.pointerId))return;
+ const b=$('spring').getBoundingClientRect(),x=((e.clientX-b.left)/b.width*1100-550)/205;
+ const dist=controls.map(([p,v])=>Math.abs(p-x)+Math.abs(v)*.1);
+ $('position').value=dist.indexOf(Math.min(...dist));manual();
+ const c=$('spring').getContext('2d');draw();c.strokeStyle='#ffc17e';c.strokeRect(520+205*controls[+$('position').value][0],39,61,61);
+};
+$('spring').onpointerup=e=>{if($('spring').hasPointerCapture(e.pointerId))plan(+$('position').value)};
+window.addEventListener('keydown',e=>{
+ if(['BUTTON','INPUT','SELECT','A'].includes(e.target.tagName))return;
+ if(e.code==='Space'){e.preventDefault();$('play').click()}
+ if(e.key==='Enter')$('next').click();
+ if(e.key==='r')reset();
+});
+let past=0;
+function animate(now){
+ if(play&&state){frame=Math.min(80,frame+Math.min(100,now-past)/50);if(frame>=80)play=false;draw()}
+ past=now;requestAnimationFrame(animate);
+}
+reset();requestAnimationFrame(animate);
+</script></body></html>

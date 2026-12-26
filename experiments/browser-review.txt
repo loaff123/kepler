@@ -1,1 +1,0 @@
-Initial automated 1310px flow timed out without any result. The template omitted HTML's optional closing body so the test fixture failed to insert. Made both tags explicit and added an assertion for insertion. Retain the same interaction gates.
