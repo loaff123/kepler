@@ -1,0 +1,8 @@
+__pycache__/
+dist/
+experiments/*.png
+experiments/*.log
+experiments/independent/
+experiments/rejected-v1/
+experiments/decisions.csv
+experiments/pilot.json

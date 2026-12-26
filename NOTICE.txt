@@ -1,0 +1,1 @@
+Original code and simulated observations. All rights reserved. Node.js and Python are separately installed. No bundled third-party code, fonts or assets.
