@@ -1,5 +1,7 @@
 # Kepler · Release lab
 
+[Open Kepler · 在线体验](https://loaff123.github.io/kepler/)
+
 **English** · Can an extra release tell similar oscillators apart? Click **Design next release**, compare the two predicted curves, then **Reveal observation**. The shaded window maximizes model disagreement over half a dimensionless time unit. White dots are simulated positions. The lower plot shows observed minus predicted displacement. The first observation is a shared warmup. Subsequent predictions are locked before new samples. Drag the mass or choose a preset. Select a different equation before revealing the observation. Play or Space toggles playback, Enter advances and R resets outside controls. Reset terminates a running worker.
 
 Three buttons rerun five coverage decisions on selected seeds. The comparisons against grid use the saved results of the frozen offline experiment. Press Save run to export the current state. This is a laboratory for 924 candidate equations, with a finite support library. A spring is a visual representation of displacement across all five families, including the angular coordinate of a pendulum.
